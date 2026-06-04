@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ToolBar?>
+<?import javafx.geometry.Insets?>
+
+<!-- No fx:controller — el controlador se asigna programáticamente en VisualizerClientApp -->
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@styles.css">
+
+    <!-- ═══════════════ TOOLBAR SUPERIOR ═══════════════ -->
+    <top>
+        <ToolBar styleClass="top-toolbar">
+            <Label text="🚌 SITM-MIO" styleClass="app-brand"/>
+            <Label text="Centro de Control de Operación" styleClass="app-title"/>
+            <Separator orientation="VERTICAL" styleClass="toolbar-sep"/>
+            <Button fx:id="btnResetView" text="📍 Cali" styleClass="toolbar-btn"
+                    onAction="#onResetView"/>
+            <Button fx:id="btnFitAll"    text="🔭 Ver Todos" styleClass="toolbar-btn"
+                    onAction="#onFitAll"/>
+            <Separator orientation="VERTICAL" styleClass="toolbar-sep"/>
+            <Label fx:id="lblStatus" text="Iniciando..." styleClass="status-label"/>
+        </ToolBar>
+    </top>
+
+    <!-- ═══════════════ PANEL LATERAL ═══════════════ -->
+    <left>
+        <VBox styleClass="sidebar" prefWidth="280">
+
+            <Label text="BUSES ACTIVOS" styleClass="sidebar-section-title"/>
+
+            <TextField fx:id="tfFilter"
+                       promptText="🔍 Filtrar por ID o ruta..."
+                       styleClass="filter-field"/>
+
+            <!-- Lista de buses -->
+            <ListView fx:id="lvBuses"
+                      VBox.vgrow="ALWAYS"
+                      styleClass="bus-list-view"/>
+
+            <HBox styleClass="sidebar-footer">
+                <Label fx:id="lblBusCount" text="0 buses" styleClass="bus-count-label"/>
+            </HBox>
+
+        </VBox>
+    </left>
+
+    <!-- ═══════════════ PANEL CENTRAL (MAPA) ═══════════════ -->
+    <center>
+        <StackPane fx:id="mapContainer" styleClass="map-container"/>
+    </center>
+
+    <!-- ═══════════════ BARRA DE ESTADO INFERIOR ═══════════════ -->
+    <bottom>
+        <HBox styleClass="status-bar">
+            <Label fx:id="lblCoords"
+                   text="● Sistema inicializado — aguardando datos del Aplication Server"
+                   styleClass="status-bar-label"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

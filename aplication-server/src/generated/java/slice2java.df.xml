@@ -1,0 +1,31 @@
+<state>
+  <timestamp value='1780551951369' />
+  <sourceSet name='default'>
+    <source name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\main\slice\AplicationServer.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\VisualizationService.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\UserService.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\AnalyticsService.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\LocationSequenceHelper.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\SpeedStatisticsSequenceHelper.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\VisualizationServicePrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\_VisualizationServicePrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\UserServicePrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\_UserServicePrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\AnalyticsServicePrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\_AnalyticsServicePrxI.java' />
+    </source>
+    <source name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\main\slice\Common.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\Datagram.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\Location.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\EventCriticality.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\ProcessedEvent.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\SpeedStatistics.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\DataProcessingException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\StorageException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\NotFoundException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\DatagramSequenceHelper.java' />
+    </source>
+    <arg value='C:\Program Files\ZeroC\Ice-3.7.10\bin\slice2java.exe' />
+    <arg value='-IC:\Program Files\ZeroC\Ice-3.7.10\slice' />
+  </sourceSet>
+</state>

@@ -1,0 +1,44 @@
+/*
+ * Event Processor Module
+ * Role: Orchestrator and Filter
+ * Responsibility: Receives datagrams, validates, normalizes coordinates, classifies events
+ * Interaction: ICE Server for buses, client for Data Center and Visualizer
+ */
+
+plugins {
+    id 'java'
+    id 'application'
+}
+
+description = 'SITM-MIO Event Processor - Orchestrator'
+
+application {
+    mainClass = 'com.sitm.mio.event_processor.EventProcessorApp'
+}
+
+dependencies {
+    // Access to ArchiveServicePrx (ICE-generated) and data-center contracts
+    implementation project(':data-center')
+
+    // JSON Processing
+    implementation 'com.google.code.gson:gson:2.10.1'
+
+    // Metrics
+    implementation 'io.micrometer:micrometer-core:1.12.0'
+}
+
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'com.sitm.mio.event_processor.EventProcessorApp',
+            'Implementation-Title': project.description,
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+task runProcessor(type: JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.sitm.mio.event_processor.EventProcessorApp'
+    args = ['--port', '10000']
+}

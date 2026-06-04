@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+    "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+    "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+    <session-factory>
+        <!-- JDBC connection via HikariCP -->
+        <property name="hibernate.connection.provider_class">
+            org.hibernate.hikaricp.internal.HikariCPConnectionProvider
+        </property>
+        <property name="hibernate.hikari.dataSourceClassName">
+            org.postgresql.ds.PGSimpleDataSource
+        </property>
+        <property name="hibernate.hikari.dataSource.serverName">${DB_HOST:localhost}</property>
+        <property name="hibernate.hikari.dataSource.portNumber">${DB_PORT:5432}</property>
+        <property name="hibernate.hikari.dataSource.databaseName">${DB_NAME:sitm}</property>
+        <property name="hibernate.hikari.dataSource.user">${DB_USER:sitm}</property>
+        <property name="hibernate.hikari.dataSource.password">${DB_PASS:sitm}</property>
+
+        <!-- Pool sizing -->
+        <property name="hibernate.hikari.minimumIdle">2</property>
+        <property name="hibernate.hikari.maximumPoolSize">10</property>
+        <property name="hibernate.hikari.connectionTimeout">30000</property>
+        <property name="hibernate.hikari.idleTimeout">600000</property>
+
+        <!-- Dialect -->
+        <property name="hibernate.dialect">org.hibernate.dialect.PostgreSQLDialect</property>
+
+        <!-- Schema management: validate ensures schema.sql was already applied -->
+        <property name="hibernate.hbm2ddl.auto">validate</property>
+
+        <!-- JDBC batch for bulk inserts -->
+        <property name="hibernate.jdbc.batch_size">50</property>
+        <property name="hibernate.order_inserts">true</property>
+        <property name="hibernate.order_updates">true</property>
+
+        <!-- Logging (disable SQL echo in production) -->
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.format_sql">false</property>
+
+        <!-- Annotated entity -->
+        <mapping class="com.sitm.mio.data_center.historical.DatagramEntity"/>
+    </session-factory>
+</hibernate-configuration>

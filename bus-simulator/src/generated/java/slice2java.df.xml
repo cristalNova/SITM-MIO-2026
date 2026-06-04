@@ -1,0 +1,18 @@
+<state>
+  <timestamp value='1780551994199' />
+  <sourceSet name='default'>
+    <source name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\main\slice\Common.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\Datagram.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\Location.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\EventCriticality.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\ProcessedEvent.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\SpeedStatistics.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\DataProcessingException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\StorageException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\NotFoundException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\bus-simulator\src\generated\java\sitm\mio\common\DatagramSequenceHelper.java' />
+    </source>
+    <arg value='C:\Program Files\ZeroC\Ice-3.7.10\bin\slice2java.exe' />
+    <arg value='-IC:\Program Files\ZeroC\Ice-3.7.10\slice' />
+  </sourceSet>
+</state>

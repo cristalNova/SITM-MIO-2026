@@ -1,0 +1,38 @@
+/*
+ * Bus Simulator Module
+ * Role: Producer of events - Reads CSV files and generates datagram stream
+ * Interaction: ICE Client to Event Processor
+ */
+
+plugins {
+    id 'java'
+    id 'application'
+}
+
+description = 'SITM-MIO Bus Simulator - Event Producer'
+
+application {
+    mainClass = 'com.sitm.mio.bus_simulator.BusSimulatorApp'
+}
+
+dependencies {
+    // CSV Processing
+    implementation 'org.apache.commons:commons-csv:1.10.0'
+    implementation project(':event-processor')
+}
+
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'com.sitm.mio.bus_simulator.BusSimulatorApp',
+            'Implementation-Title': project.description,
+            'Implementation-Version': project.version
+        )
+    }
+}
+
+task runSimulator(type: JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.sitm.mio.bus_simulator.BusSimulatorApp'
+    args = ['src/main/resources/bus_data.csv']
+}

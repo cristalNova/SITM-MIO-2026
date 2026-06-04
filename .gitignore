@@ -1,0 +1,65 @@
+# Gradle
+build/
+.gradle/
+out/
+*.log
+gradle-app.setting
+
+# IDE
+.idea/
+.vscode/
+.project
+.classpath
+.settings/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+
+.claude/
+
+bin/
+
+# Generated Files
+src/generated/
+src/generated-java/
+
+# Test Results
+junit.xml
+jacoco.xml
+coverage.xml
+
+# Java
+*.class
+*.jar
+*.zip
+*.tar.gz
+
+# Application
+logs/
+*.log.*
+tmp/
+cache/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# ICE Generated
+*.cpp
+*.h
+*.m
+.ice/

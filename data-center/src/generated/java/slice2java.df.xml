@@ -1,0 +1,38 @@
+<state>
+  <timestamp value='1780551994330' />
+  <sourceSet name='default'>
+    <source name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\main\slice\Common.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\Datagram.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\Location.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\EventCriticality.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\ProcessedEvent.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\SpeedStatistics.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\DataProcessingException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\StorageException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\NotFoundException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\common\DatagramSequenceHelper.java' />
+    </source>
+    <source name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\main\slice\DataCenter.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\ArchiveService.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\ReportProvider.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\StorageManager.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\MonitoringSubscriber.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\MonitoringService.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\DatagramSequenceHelper.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\SpeedStatisticsSequenceHelper.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\LocationSequenceHelper.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\ArchiveServicePrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\_ArchiveServicePrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\ReportProviderPrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\_ReportProviderPrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\StorageManagerPrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\_StorageManagerPrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\MonitoringSubscriberPrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\_MonitoringSubscriberPrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\MonitoringServicePrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\data-center\src\generated\java\sitm\mio\datacenter\_MonitoringServicePrxI.java' />
+    </source>
+    <arg value='C:\Program Files\ZeroC\Ice-3.7.10\bin\slice2java.exe' />
+    <arg value='-IC:\Program Files\ZeroC\Ice-3.7.10\slice' />
+  </sourceSet>
+</state>

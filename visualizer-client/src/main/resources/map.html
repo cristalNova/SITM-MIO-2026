@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SITM-MIO Monitor</title>
+
+    <!--
+        NOTA: Se omiten los atributos integrity/crossorigin porque el WebKit de JavaFX
+        no implementa Subresource Integrity (SRI) y rechaza silenciosamente el script.
+    -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html, body { width:100%; height:100%; overflow:hidden; }
+        #map   { width:100%; height:100%; background:#1a1a2e; }
+        #error { display:none; position:absolute; top:0; left:0; width:100%; height:100%;
+                 background:#1a1a2e; color:#e57373; font-family:Arial,sans-serif;
+                 justify-content:center; align-items:center; flex-direction:column;
+                 font-size:16px; text-align:center; padding:40px; }
+        .mio-popup { font-family:'Segoe UI',Arial,sans-serif; min-width:200px; }
+        .mio-popup h4 {
+            font-size:14px; font-weight:bold; color:#1a237e;
+            margin-bottom:8px; padding-bottom:5px; border-bottom:2px solid #e8eaf6;
+        }
+        .mio-popup table { border-collapse:collapse; width:100%; }
+        .mio-popup td { padding:3px 6px; font-size:12px; }
+        .mio-popup td:first-child { font-weight:600; color:#37474f; width:100px; }
+        .mio-popup td:last-child  { color:#212121; font-family:monospace; }
+        .bus-tooltip {
+            font-family:'Segoe UI',Arial,sans-serif; font-size:11px; font-weight:600;
+            background:rgba(26,35,126,0.9)!important; color:#fff!important;
+            border:none!important; border-radius:4px!important;
+            padding:4px 8px!important; box-shadow:0 2px 8px rgba(0,0,0,0.4)!important;
+        }
+        .bus-tooltip::before { display:none!important; }
+        .leaflet-div-icon { background:transparent!important; border:none!important; }
+    </style>
+</head>
+<body>
+<div id="map"></div>
+<div id="error">
+    <b>⚠ Mapa no disponible</b><br><br>
+    Leaflet no pudo cargarse desde la CDN.<br>
+    Verifique la conexión a internet.<br><br>
+    <small>https://unpkg.com/leaflet@1.9.4/dist/leaflet.js</small>
+</div>
+
+<script>
+'use strict';
+
+// ============================================================
+// Verificar que Leaflet cargó correctamente
+// ============================================================
+if (typeof L === 'undefined') {
+    document.getElementById('map').style.display   = 'none';
+    document.getElementById('error').style.display = 'flex';
+    console.error('Leaflet (L) no está definido — CDN no accesible');
+}
+
+// ============================================================
+// SITM-MIO Leaflet Map — Centro de Control Cali, Colombia
+// ============================================================
+var MAP_CENTER = [3.4516, -76.5320];
+var MAP_ZOOM   = 13;
+
+// map puede quedar undefined si L no cargó — todas las funciones hacen guard
+var map;
+
+try {
+    map = L.map('map', { center: MAP_CENTER, zoom: MAP_ZOOM });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 19, subdomains: ['a','b','c']
+    }).addTo(map);
+
+    console.log('SITM-MIO Leaflet Map listo — Cali, Colombia [' + MAP_CENTER + ']');
+
+} catch(e) {
+    document.getElementById('map').style.display   = 'none';
+    document.getElementById('error').style.display = 'flex';
+    console.error('Error inicializando Leaflet:', e);
+}
+
+// Estado: { busId -> { marker, polyline, points[], info } }
+var buses = {};
+
+// ── Utilidades ─────────────────────────────────────────────────
+
+function esc(v) {
+    var d = document.createElement('div');
+    d.appendChild(document.createTextNode(String(v == null ? '' : v)));
+    return d.innerHTML;
+}
+
+function lighten(hex, pct) {
+    try {
+        var n   = parseInt(String(hex).replace('#',''), 16);
+        var add = Math.round(255 * pct / 100);
+        var r   = Math.min(255, (n >> 16)         + add);
+        var g   = Math.min(255, ((n >> 8) & 0xFF) + add);
+        var b   = Math.min(255, (n & 0xFF)        + add);
+        return '#' + ('000000' + (r<<16|g<<8|b).toString(16)).slice(-6);
+    } catch(e) { return hex; }
+}
+
+// ── Ícono SVG del bus ───────────────────────────────────────────
+
+function createBusIcon(busId, color) {
+    var sid   = String(busId).slice(-4);
+    var light = lighten(color, 35);
+    var svg   =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">'
+      + '<defs><linearGradient id="bg_' + sid + '" x1="0%" y1="0%" x2="100%" y2="100%">'
+      +   '<stop offset="0%"   style="stop-color:' + light + ';stop-opacity:1"/>'
+      +   '<stop offset="100%" style="stop-color:' + color + ';stop-opacity:1"/>'
+      + '</linearGradient></defs>'
+      + '<rect x="2" y="2" width="36" height="34" rx="8" ry="8"'
+      +     ' fill="url(#bg_' + sid + ')" stroke="rgba(255,255,255,0.9)" stroke-width="2.5"/>'
+      + '<polygon points="12,36 28,36 20,47" fill="' + color + '"/>'
+      + '<text x="20" y="15" font-size="7" font-weight="bold" text-anchor="middle"'
+      +     ' fill="rgba(255,255,255,0.85)" font-family="Arial">BUS</text>'
+      + '<text x="20" y="30" font-size="11" font-weight="bold" text-anchor="middle"'
+      +     ' fill="white" font-family="Arial">' + sid + '</text>'
+      + '</svg>';
+    return L.divIcon({ html:svg, className:'', iconSize:[40,48], iconAnchor:[20,47], popupAnchor:[0,-47] });
+}
+
+// ── Popup con todos los campos del datagrama MIO ───────────────
+
+function buildPopup(info) {
+    return '<div class="mio-popup">'
+         + '<h4>&#128652; Bus ' + esc(info.busId) + '</h4>'
+         + '<table>'
+         + '<tr><td>Línea:</td><td>'        + esc(info.lineId)   + '</td></tr>'
+         + '<tr><td>Viaje:</td><td>'        + esc(info.tripId)   + '</td></tr>'
+         + '<tr><td>Última parada:</td><td>'+ esc(info.stopId)   + '</td></tr>'
+         + '<tr><td>Odómetro:</td><td>'     + esc(info.odometer) + ' m</td></tr>'
+         + '<tr><td>Latitud:</td><td>'      + Number(info.lat).toFixed(6) + '</td></tr>'
+         + '<tr><td>Longitud:</td><td>'     + Number(info.lon).toFixed(6) + '</td></tr>'
+         + '<tr><td>Fecha:</td><td>'        + esc(info.date)     + '</td></tr>'
+         + '</table></div>';
+}
+
+// ── API pública ─────────────────────────────────────────────────
+
+function addBusMarker(busId, lat, lon, busColor, lineId, tripId, stopId, odometer, datagramDate, _unused, routeColor) {
+    if (!map) return;
+    if (buses[busId]) { updateBusMarker(busId, lat, lon, stopId, odometer, datagramDate); return; }
+
+    lat = Number(lat); lon = Number(lon);
+    var info = { busId:busId, lat:lat, lon:lon, lineId:lineId, tripId:tripId,
+                 stopId:stopId, odometer:odometer, date:datagramDate, busColor:busColor };
+
+    var icon    = createBusIcon(busId, busColor);
+    var marker  = L.marker([lat, lon], { icon:icon, zIndexOffset:500 })
+        .addTo(map)
+        .bindPopup(buildPopup(info), { maxWidth:250, minWidth:200 })
+        .bindTooltip('Bus ' + busId + ' · Línea ' + lineId, {
+            direction:'top', offset:[0,-47], className:'bus-tooltip'
+        });
+
+    var polyline = L.polyline([[lat, lon]], {
+        color:routeColor, weight:4, opacity:0.75, lineJoin:'round', lineCap:'round'
+    }).addTo(map);
+
+    buses[busId] = {
+        marker:marker, polyline:polyline,
+        points:[{ lat:lat, lon:lon, date:datagramDate }],
+        info:info
+    };
+}
+
+function updateBusMarker(busId, lat, lon, stopId, odometer, datagramDate) {
+    if (!map) return;
+    var bus = buses[busId];
+    if (!bus) return;
+
+    lat = Number(lat); lon = Number(lon);
+    bus.marker.setLatLng([lat, lon]);
+    bus.info.lat      = lat;
+    bus.info.lon      = lon;
+    bus.info.stopId   = stopId;
+    bus.info.odometer = odometer;
+    bus.info.date     = datagramDate;
+    bus.marker.setPopupContent(buildPopup(bus.info));
+
+    bus.points.push({ lat:lat, lon:lon, date:datagramDate });
+    if (bus.points.length > 500) bus.points.shift();
+
+    // Ordenar por datagramDate para ruta cronológica correcta
+    var sorted = bus.points.slice().sort(function(a, b) {
+        if (!a.date && !b.date) return 0;
+        if (!a.date) return -1;
+        if (!b.date) return 1;
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    });
+    bus.polyline.setLatLngs(sorted.map(function(p){ return [p.lat, p.lon]; }));
+}
+
+function focusBus(busId) {
+    if (!map) return;
+    var bus = buses[busId];
+    if (!bus) return;
+    map.flyTo(bus.marker.getLatLng(), Math.max(map.getZoom(), 15), { animate:true, duration:1.2 });
+    setTimeout(function(){ bus.marker.openPopup(); }, 1300);
+}
+
+function setBusVisible(busId, visible) {
+    if (!map) return;
+    var bus = buses[busId];
+    if (!bus) return;
+    if (visible) { bus.marker.addTo(map); bus.polyline.addTo(map); }
+    else { map.removeLayer(bus.marker); map.removeLayer(bus.polyline); }
+}
+
+function resetView() {
+    if (!map) return;
+    map.flyTo(MAP_CENTER, MAP_ZOOM, { animate:true, duration:1.5 });
+}
+
+function fitAllBuses() {
+    if (!map) return;
+    var ids = Object.keys(buses);
+    if (ids.length === 0) return;
+    if (ids.length === 1) { map.setView(buses[ids[0]].marker.getLatLng(), 15); return; }
+    map.flyToBounds(
+        L.latLngBounds(ids.map(function(id){ return buses[id].marker.getLatLng(); })),
+        { padding:[60,60], maxZoom:17 }
+    );
+}
+
+function clearAll() {
+    if (!map) return;
+    Object.keys(buses).forEach(function(id) {
+        map.removeLayer(buses[id].marker);
+        map.removeLayer(buses[id].polyline);
+    });
+    buses = {};
+}
+
+function isMapReady() {
+    return typeof L !== 'undefined' && typeof map !== 'undefined' && map != null;
+}
+
+function getBusCount() { return Object.keys(buses).length; }
+</script>
+</body>
+</html>

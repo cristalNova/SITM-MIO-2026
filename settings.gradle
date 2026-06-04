@@ -1,0 +1,34 @@
+/*
+ * SITM-MIO 2026 - Multi-Module Gradle Project
+ * ZeroC ICE Distributed Architecture
+ * Java 21
+ */
+
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven {
+            url = uri("https://repo.zeroc.com/nexus/content/repositories/releases")
+        }
+    }
+}
+
+rootProject.name = 'sitm-mio-2026'
+
+// Módulos principales del proyecto
+include 'bus-simulator'
+include 'event-processor'
+include 'data-center'
+include 'aplication-server'
+include 'visualizer-client'
+
+// Configuración de propiedades del proyecto
+gradle.allprojects { project ->
+    repositories {
+        mavenCentral()
+        maven {
+            url = uri("https://repo.zeroc.com/nexus/content/repositories/releases")
+        }
+    }
+}

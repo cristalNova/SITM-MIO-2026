@@ -1,0 +1,38 @@
+/*
+ * Visualizer Client Module
+ * Role: Consumer and Presentation — CCO Monitor
+ * Responsibility: JavaFX + WebView + Leaflet real-time map
+ * Interaction: Client of VisualizationService (aplication-server only — no direct DC access)
+ */
+
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+description = 'SITM-MIO Visualizer Client - CCO Monitor'
+
+javafx {
+    version = "21.0.1"
+    modules = ['javafx.controls', 'javafx.fxml', 'javafx.web']
+}
+
+application {
+    mainClass = 'com.sitm.mio.visualizer_client.VisualizerClientApp'
+}
+
+dependencies {
+    // ICE contracts: VisualizationServicePrx, AnalyticsServicePrx
+    implementation project(':aplication-server')
+}
+
+jar {
+    manifest {
+        attributes(
+            'Main-Class': 'com.sitm.mio.visualizer_client.VisualizerClientApp',
+            'Implementation-Title': project.description,
+            'Implementation-Version': project.version
+        )
+    }
+}

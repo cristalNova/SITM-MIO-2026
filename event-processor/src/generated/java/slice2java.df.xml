@@ -1,0 +1,27 @@
+<state>
+  <timestamp value='1780551994535' />
+  <sourceSet name='default'>
+    <source name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\main\slice\Common.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\Datagram.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\Location.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\EventCriticality.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\ProcessedEvent.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\SpeedStatistics.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\DataProcessingException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\StorageException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\NotFoundException.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\common\DatagramSequenceHelper.java' />
+    </source>
+    <source name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\main\slice\EventProcessor.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\eventprocessor\DatagramReceiver.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\eventprocessor\MonitoringSubscriber.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\eventprocessor\DatagramSequenceHelper.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\eventprocessor\DatagramReceiverPrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\eventprocessor\_DatagramReceiverPrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\eventprocessor\MonitoringSubscriberPrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\event-processor\src\generated\java\sitm\mio\eventprocessor\_MonitoringSubscriberPrxI.java' />
+    </source>
+    <arg value='C:\Program Files\ZeroC\Ice-3.7.10\bin\slice2java.exe' />
+    <arg value='-IC:\Program Files\ZeroC\Ice-3.7.10\slice' />
+  </sourceSet>
+</state>
