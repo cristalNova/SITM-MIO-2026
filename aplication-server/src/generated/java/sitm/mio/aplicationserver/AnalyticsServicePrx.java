@@ -78,6 +78,67 @@ public interface AnalyticsServicePrx extends com.zeroc.Ice.ObjectPrx
         sitm.mio.common.NotFoundException.class
     };
 
+    default double getMonthlyAverageSpeed(int lineId, String month)
+        throws sitm.mio.common.NotFoundException
+    {
+        return getMonthlyAverageSpeed(lineId, month, com.zeroc.Ice.ObjectPrx.noExplicitContext);
+    }
+
+    default double getMonthlyAverageSpeed(int lineId, String month, java.util.Map<String, String> context)
+        throws sitm.mio.common.NotFoundException
+    {
+        try
+        {
+            return _iceI_getMonthlyAverageSpeedAsync(lineId, month, context, true).waitForResponseOrUserEx();
+        }
+        catch(sitm.mio.common.NotFoundException ex)
+        {
+            throw ex;
+        }
+        catch(com.zeroc.Ice.UserException ex)
+        {
+            throw new com.zeroc.Ice.UnknownUserException(ex.ice_id(), ex);
+        }
+    }
+
+    default java.util.concurrent.CompletableFuture<java.lang.Double> getMonthlyAverageSpeedAsync(int lineId, String month)
+    {
+        return _iceI_getMonthlyAverageSpeedAsync(lineId, month, com.zeroc.Ice.ObjectPrx.noExplicitContext, false);
+    }
+
+    default java.util.concurrent.CompletableFuture<java.lang.Double> getMonthlyAverageSpeedAsync(int lineId, String month, java.util.Map<String, String> context)
+    {
+        return _iceI_getMonthlyAverageSpeedAsync(lineId, month, context, false);
+    }
+
+    /**
+     * @hidden
+     * @param iceP_lineId -
+     * @param iceP_month -
+     * @param context -
+     * @param sync -
+     * @return -
+     **/
+    default com.zeroc.IceInternal.OutgoingAsync<java.lang.Double> _iceI_getMonthlyAverageSpeedAsync(int iceP_lineId, String iceP_month, java.util.Map<String, String> context, boolean sync)
+    {
+        com.zeroc.IceInternal.OutgoingAsync<java.lang.Double> f = new com.zeroc.IceInternal.OutgoingAsync<>(this, "getMonthlyAverageSpeed", null, sync, _iceE_getMonthlyAverageSpeed);
+        f.invoke(true, context, null, ostr -> {
+                     ostr.writeInt(iceP_lineId);
+                     ostr.writeString(iceP_month);
+                 }, istr -> {
+                     double ret;
+                     ret = istr.readDouble();
+                     return ret;
+                 });
+        return f;
+    }
+
+    /** @hidden */
+    static final Class<?>[] _iceE_getMonthlyAverageSpeed =
+    {
+        sitm.mio.common.NotFoundException.class
+    };
+
     default float estimateTripDuration(String lineId, float distance)
         throws sitm.mio.common.NotFoundException
     {

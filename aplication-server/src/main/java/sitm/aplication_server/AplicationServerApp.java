@@ -1,5 +1,6 @@
 package com.sitm.mio.aplication_server;
 
+import com.sitm.mio.aplication_server.travel.TravelEstimationServiceImpl;
 import com.sitm.mio.aplication_server.visualization.LocationSubscriber;
 import com.zeroc.Ice.*;
 import org.slf4j.Logger;
@@ -10,10 +11,12 @@ import org.slf4j.LoggerFactory;
  *
  * Startup sequence:
  *  1. Inicializar ICE communicator.
- *  2. Crear servants de negocio: VisualizationService, UserService, AnalyticsService.
- *  3. Activar adaptador principal (puerto 10002) que expone servicios al visualizer-client.
- *  4. Crear adaptador de callbacks (puerto 10003) para recibir notificaciones push del data-center.
- *  5. Registrar LocationSubscriber con el MonitoringService del data-center (US06).
+ *  2. Construir proxy ReportProvider hacia el data-center (para analítica US07/US08).
+ *  3. Crear servants: VisualizationService, UserService, AnalyticsService,
+ *     TravelEstimationService.
+ *  4. Activar adaptador principal (puerto 10002).
+ *  5. Crear adaptador de callbacks (puerto 10003) para push del data-center (US06).
+ *  6. Registrar LocationSubscriber con MonitoringService del data-center.
  *
  * Parámetros de arranque (todos opcionales):
  *   args[0] = puerto propio          (default 10002)
@@ -34,30 +37,36 @@ public class AplicationServerApp {
             initData.properties.setProperty("Ice.ThreadPool.Server.SizeMax", "100");
             communicator = Util.initialize(initData);
 
-            int  ownPort      = resolvePort(args, 0, 10002);
-            String dcHost     = args.length > 1 ? args[1] : "localhost";
-            int  dcPort       = resolvePort(args, 2, 10001);
-            int  callbackPort = resolvePort(args, 3, 10003);
+            int    ownPort      = resolvePort(args, 0, 10002);
+            String dcHost       = args.length > 1 ? args[1] : "localhost";
+            int    dcPort       = resolvePort(args, 2, 10001);
+            int    callbackPort = resolvePort(args, 3, 10003);
 
-            // --- 2. Servants de negocio ---
-            VisualizationServiceImpl vizService      = new VisualizationServiceImpl();
-            UserServiceImpl          userService     = new UserServiceImpl();
-            AnalyticsServiceImpl     analyticsService = new AnalyticsServiceImpl();
+            // --- 2. Proxy hacia ReportProvider del data-center (US07 / US08) ---
+            sitm.mio.datacenter.ReportProviderPrx reportProvider =
+                buildReportProviderProxy(communicator, dcHost, dcPort);
 
-            // --- 3. Adaptador principal: servicios para el visualizer-client ---
+            // --- 3. Servants de negocio ---
+            VisualizationServiceImpl   vizService          = new VisualizationServiceImpl();
+            UserServiceImpl            userService         = new UserServiceImpl();
+            AnalyticsServiceImpl       analyticsService    = new AnalyticsServiceImpl(reportProvider);
+            TravelEstimationServiceImpl travelService      = new TravelEstimationServiceImpl(
+                analyticsService, reportProvider);
+
+            // --- 4. Adaptador principal: servicios para el visualizer-client ---
             ObjectAdapter mainAdapter = communicator.createObjectAdapterWithEndpoints(
                 "AplicationServerAdapter", "default -p " + ownPort);
 
-            // Identity format: category/name → AplicationServer/<service>
-            mainAdapter.add(vizService,       new Identity("VisualizationService", "AplicationServer"));
-            mainAdapter.add(userService,      new Identity("UserService",          "AplicationServer"));
-            mainAdapter.add(analyticsService, new Identity("AnalyticsService",     "AplicationServer"));
+            mainAdapter.add(vizService,       new Identity("VisualizationService",    "AplicationServer"));
+            mainAdapter.add(userService,      new Identity("UserService",             "AplicationServer"));
+            mainAdapter.add(analyticsService, new Identity("AnalyticsService",        "AplicationServer"));
+            mainAdapter.add(travelService,    new Identity("TravelEstimationService", "AplicationServer"));
             mainAdapter.activate();
 
             logger.info("Aplication Server iniciado en puerto {}", ownPort);
-            logger.info("Servicios: VisualizationService | UserService | AnalyticsService");
+            logger.info("Servicios: VisualizationService | UserService | AnalyticsService | TravelEstimationService");
 
-            // --- 4. Adaptador de callbacks: para recibir push del data-center ---
+            // --- 5. Adaptador de callbacks: para recibir push del data-center ---
             ObjectAdapter callbackAdapter = communicator.createObjectAdapterWithEndpoints(
                 "LocationCallbackAdapter", "default -p " + callbackPort);
 
@@ -65,7 +74,7 @@ public class AplicationServerApp {
             callbackAdapter.add(subscriber, new Identity("LocationSubscriber", "AplicationServer"));
             callbackAdapter.activate();
 
-            // --- 5. Registrar suscriptor con el MonitoringService del data-center ---
+            // --- 6. Registrar suscriptor con el MonitoringService del data-center ---
             registerWithDataCenter(communicator, callbackAdapter, dcHost, dcPort);
 
             communicator.waitForShutdown();
@@ -81,12 +90,21 @@ public class AplicationServerApp {
     }
 
     /**
-     * Conecta al MonitoringService del data-center y registra el proxy de
-     * LocationSubscriber para recibir notificaciones push (patrón Observer ICE).
-     *
-     * Si el data-center no está disponible al arrancar, registra una advertencia
-     * y continúa — el visualizer-client seguirá viendo el cache vacío hasta que
-     * lleguen datagrams al data-center.
+     * Crea el proxy ICE hacia ReportProvider del data-center.
+     * Si el data-center no está disponible, retorna un proxy unchecked que fallará
+     * en el momento de la llamada (lazy connection).
+     */
+    private static sitm.mio.datacenter.ReportProviderPrx buildReportProviderProxy(
+            Communicator communicator, String dcHost, int dcPort) {
+        String proxyStr = String.format(
+            "DataCenter/ReportProvider:tcp -h %s -p %d", dcHost, dcPort);
+        return sitm.mio.datacenter.ReportProviderPrx.uncheckedCast(
+            communicator.stringToProxy(proxyStr));
+    }
+
+    /**
+     * Conecta al MonitoringService del data-center y registra LocationSubscriber
+     * para recibir notificaciones push (patrón Observer ICE, US06).
      */
     private static void registerWithDataCenter(Communicator communicator,
                                                ObjectAdapter callbackAdapter,
@@ -98,7 +116,6 @@ public class AplicationServerApp {
                 sitm.mio.datacenter.MonitoringServicePrx.uncheckedCast(
                     communicator.stringToProxy(proxyStr));
 
-            // Proxy del servant callback (accesible desde el data-center)
             sitm.mio.datacenter.MonitoringSubscriberPrx subscriberProxy =
                 sitm.mio.datacenter.MonitoringSubscriberPrx.uncheckedCast(
                     callbackAdapter.createProxy(
@@ -106,7 +123,6 @@ public class AplicationServerApp {
 
             monitoringService.subscribe(subscriberProxy);
 
-            // Carga inicial: poblar el cache con posiciones ya conocidas
             sitm.mio.common.Location[] initial = monitoringService.getAllCurrentLocations();
             logger.info("Suscriptor registrado con Data Center. Cache inicial: {} buses", initial.length);
 

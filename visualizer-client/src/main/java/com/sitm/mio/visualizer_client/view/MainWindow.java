@@ -1,7 +1,7 @@
 package com.sitm.mio.visualizer_client.view;
 
 import com.sitm.mio.visualizer_client.controller.MapController;
-import com.sitm.mio.visualizer_client.model.BusMarker;
+import javafx.beans.binding.Bindings;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
@@ -14,15 +14,11 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Controlador FXML de la ventana principal del CCO Monitor.
- * Subcomponente: view (visualizer-client).
  *
  * Patrón MVC:
  *  - Lee del MapViewModel (datos observables).
  *  - Delega acciones al MapController.
  *  - No contiene lógica de negocio ni llamadas ICE.
- *
- * El FXML inyecta los campos @FXML durante loader.load().
- * El método setup() conecta el ViewModel y el Controller DESPUÉS de la inyección.
  */
 public class MainWindow {
 
@@ -37,24 +33,17 @@ public class MainWindow {
     @FXML private StackPane  mapContainer;
     @FXML private Button     btnResetView;
     @FXML private Button     btnFitAll;
+    @FXML private Button     btnShowAll;
+    @FXML private Button     btnHideAll;
 
-    // ── Dependencias externas (inyectadas vía setup()) ───────────
-    private MapViewModel viewModel;
+    // ── Dependencias externas ────────────────────────────────────
+    private MapViewModel  viewModel;
     private MapController controller;
-    private MapView      mapView;
-
-    // ── Lifecycle FXML ───────────────────────────────────────────
+    private MapView       mapView;
 
     @FXML
-    void initialize() {
-        // Llamado automáticamente por FXMLLoader — dependencias aún no disponibles.
-        // El wiring real ocurre en setup().
-    }
+    void initialize() {}
 
-    /**
-     * Conecta el ViewModel, Controller y MapView al árbol de componentes FXML.
-     * Debe llamarse desde VisualizerClientApp.start() DESPUÉS de loader.load().
-     */
     public void setup(MapViewModel vm, MapController ctrl, MapView mv) {
         this.viewModel  = vm;
         this.controller = ctrl;
@@ -68,40 +57,34 @@ public class MainWindow {
     // ── Setup interno ─────────────────────────────────────────────
 
     private void bindViewModel() {
-        // Estado en toolbar y barra inferior
         lblStatus.textProperty().bind(viewModel.statusText);
         lblBusCount.textProperty().bind(viewModel.busCountText);
-
-        // Barra de coords como status secundario
         lblCoords.textProperty().bind(viewModel.statusText);
     }
 
     private void setupBusList() {
-        // Lista filtrada ligada al TextField de búsqueda
         FilteredList<MapViewModel.BusInfo> filtered =
             viewModel.filteredList(tfFilter.textProperty());
 
         lvBuses.setItems(filtered);
         lvBuses.setCellFactory(lv -> new BusListCell());
 
-        // Selección en lista → centrar mapa en el bus
+        // Selección → mostrar el bus en el mapa y centrar la vista.
         lvBuses.getSelectionModel().selectedItemProperty().addListener((obs, old, sel) -> {
             if (sel != null) {
-                mapView.getBridge().focusBus(sel.busId);
-                logger.debug("Focus en bus: {}", sel.busId);
+                controller.showBusOnMap(sel.busId);
+                logger.debug("Bus seleccionado: {}", sel.busId);
             }
         });
 
-        // Doble click en lista → centra y enfoca
+        // Clic sobre el mismo bus ya seleccionado → refoco sin cambio de selección.
         lvBuses.setOnMouseClicked(e -> {
-            if (e.getClickCount() == 2) {
-                var sel = lvBuses.getSelectionModel().getSelectedItem();
-                if (sel != null) mapView.getBridge().focusBus(sel.busId);
-            }
+            var sel = lvBuses.getSelectionModel().getSelectedItem();
+            if (sel != null) controller.showBusOnMap(sel.busId);
         });
 
-        // Placeholder cuando no hay buses
-        lvBuses.setPlaceholder(new Label("Sin buses activos\nEsperando datos..."));
+        lvBuses.setPlaceholder(new Label(
+            "Sin buses detectados\nEsperando datos del servidor..."));
     }
 
     private void injectMapView() {
@@ -111,42 +94,52 @@ public class MainWindow {
 
     // ── Acciones FXML ────────────────────────────────────────────
 
-    @FXML
-    void onResetView() {
+    @FXML void onResetView() {
         mapView.getBridge().resetView();
         lvBuses.getSelectionModel().clearSelection();
     }
 
-    @FXML
-    void onFitAll() {
+    @FXML void onFitAll() {
         mapView.getBridge().fitAllBuses();
         lvBuses.getSelectionModel().clearSelection();
     }
 
-    // ── Celda personalizada del ListView ────────────────────────
+    @FXML void onShowAll() {
+        controller.showAllBuses();
+    }
 
-    /**
-     * Celda MIO: ● color | Bus ID | Línea + Viaje | Odómetro + Fecha.
-     */
+    @FXML void onHideAll() {
+        controller.hideAllBuses();
+        lvBuses.getSelectionModel().clearSelection();
+    }
+
+    // ── Celda del ListView ────────────────────────────────────────
+
     private static class BusListCell extends ListCell<MapViewModel.BusInfo> {
 
-        private final HBox   card     = new HBox(10);
-        private final Circle dot      = new Circle(6);
-        private final VBox   textBox  = new VBox(3);
-        private final Label  lblId    = new Label();
-        private final Label  lblLine  = new Label();
-        private final HBox   footer   = new HBox(8);
-        private final Label  lblOdm   = new Label();
-        private final Label  lblDate  = new Label();
+        private final HBox   card       = new HBox(10);
+        private final Circle dot        = new Circle(6);
+        private final VBox   textBox    = new VBox(2);
+        private final Label  lblId      = new Label();
+        private final Label  lblLine    = new Label();
+        private final HBox   speedRow   = new HBox(10);
+        private final Label  lblSpeed   = new Label();
+        private final Label  lblMonthly = new Label();
+        private final HBox   footer     = new HBox(8);
+        private final Label  lblOdm     = new Label();
+        private final Label  lblDate    = new Label();
 
         BusListCell() {
             lblId.getStyleClass().add("bus-card-id");
             lblLine.getStyleClass().add("bus-card-route");
+            lblSpeed.getStyleClass().add("bus-card-speed");
+            lblMonthly.getStyleClass().add("bus-card-speed");
             lblOdm.getStyleClass().add("bus-card-speed");
             lblDate.getStyleClass().add("bus-card-update");
 
+            speedRow.getChildren().addAll(lblSpeed, lblMonthly);
             footer.getChildren().addAll(lblOdm, lblDate);
-            textBox.getChildren().addAll(lblId, lblLine, footer);
+            textBox.getChildren().addAll(lblId, lblLine, speedRow, footer);
             textBox.setAlignment(Pos.CENTER_LEFT);
 
             VBox dotBox = new VBox(dot);
@@ -163,6 +156,8 @@ public class MainWindow {
 
             lblId.textProperty().unbind();
             lblLine.textProperty().unbind();
+            lblSpeed.textProperty().unbind();
+            lblMonthly.textProperty().unbind();
             lblOdm.textProperty().unbind();
             lblDate.textProperty().unbind();
 
@@ -171,8 +166,14 @@ public class MainWindow {
             try { dot.setFill(Color.web(item.busColor)); }
             catch (Exception ignored) { dot.setFill(Color.STEELBLUE); }
 
-            lblId.setText("Bus " + item.busId);
+            // Indicador 📍 junto al ID cuando el bus está pintado en el mapa.
+            String idBase = "Bus " + item.busId;
+            lblId.textProperty().bind(
+                Bindings.when(item.onMap).then(idBase + "  📍").otherwise(idBase)
+            );
             lblLine.textProperty().bind(item.lineId.concat(" · ").concat(item.tripId));
+            lblSpeed.textProperty().bind(item.currentSpeed.map(s -> "🚀 " + s));
+            lblMonthly.textProperty().bind(item.monthlyAvg.map(s -> "📊 " + s + "/mes"));
             lblOdm.textProperty().bind(item.odometer.map(o -> "🛣 " + o));
             lblDate.textProperty().bind(item.lastUpdate.map(d -> "🕐 " + d));
 
@@ -180,9 +181,6 @@ public class MainWindow {
         }
     }
 
-    /**
-     * Envuelve el WebView para que ocupe todo el StackPane disponible.
-     */
     private static class WebViewWrapper extends Region {
         private final javafx.scene.web.WebView wv;
 

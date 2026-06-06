@@ -26,6 +26,9 @@ public interface ReportProvider extends com.zeroc.Ice.Object
     sitm.mio.common.SpeedStatistics[] getYearlyStatistics(String lineId, int year, com.zeroc.Ice.Current current)
         throws sitm.mio.common.NotFoundException;
 
+    float getStopDistance(int lineId, int originStop, int destinationStop, com.zeroc.Ice.Current current)
+        throws sitm.mio.common.NotFoundException;
+
     /** @hidden */
     static final String[] _iceIds =
     {
@@ -129,11 +132,39 @@ public interface ReportProvider extends com.zeroc.Ice.Object
         return inS.setResult(ostr);
     }
 
+    /**
+     * @hidden
+     * @param obj -
+     * @param inS -
+     * @param current -
+     * @return -
+     * @throws com.zeroc.Ice.UserException -
+    **/
+    static java.util.concurrent.CompletionStage<com.zeroc.Ice.OutputStream> _iceD_getStopDistance(ReportProvider obj, final com.zeroc.IceInternal.Incoming inS, com.zeroc.Ice.Current current)
+        throws com.zeroc.Ice.UserException
+    {
+        com.zeroc.Ice.Object._iceCheckMode(null, current.mode);
+        com.zeroc.Ice.InputStream istr = inS.startReadParams();
+        int iceP_lineId;
+        int iceP_originStop;
+        int iceP_destinationStop;
+        iceP_lineId = istr.readInt();
+        iceP_originStop = istr.readInt();
+        iceP_destinationStop = istr.readInt();
+        inS.endReadParams();
+        float ret = obj.getStopDistance(iceP_lineId, iceP_originStop, iceP_destinationStop, current);
+        com.zeroc.Ice.OutputStream ostr = inS.startWriteParams();
+        ostr.writeFloat(ret);
+        inS.endWriteParams(ostr);
+        return inS.setResult(ostr);
+    }
+
     /** @hidden */
     final static String[] _iceOps =
     {
         "getAverageSpeed",
         "getMonthlyStatistics",
+        "getStopDistance",
         "getYearlyStatistics",
         "ice_id",
         "ice_ids",
@@ -164,21 +195,25 @@ public interface ReportProvider extends com.zeroc.Ice.Object
             }
             case 2:
             {
-                return _iceD_getYearlyStatistics(this, in, current);
+                return _iceD_getStopDistance(this, in, current);
             }
             case 3:
             {
-                return com.zeroc.Ice.Object._iceD_ice_id(this, in, current);
+                return _iceD_getYearlyStatistics(this, in, current);
             }
             case 4:
             {
-                return com.zeroc.Ice.Object._iceD_ice_ids(this, in, current);
+                return com.zeroc.Ice.Object._iceD_ice_id(this, in, current);
             }
             case 5:
             {
-                return com.zeroc.Ice.Object._iceD_ice_isA(this, in, current);
+                return com.zeroc.Ice.Object._iceD_ice_ids(this, in, current);
             }
             case 6:
+            {
+                return com.zeroc.Ice.Object._iceD_ice_isA(this, in, current);
+            }
+            case 7:
             {
                 return com.zeroc.Ice.Object._iceD_ice_ping(this, in, current);
             }

@@ -204,6 +204,69 @@ public interface ReportProviderPrx extends com.zeroc.Ice.ObjectPrx
         sitm.mio.common.NotFoundException.class
     };
 
+    default float getStopDistance(int lineId, int originStop, int destinationStop)
+        throws sitm.mio.common.NotFoundException
+    {
+        return getStopDistance(lineId, originStop, destinationStop, com.zeroc.Ice.ObjectPrx.noExplicitContext);
+    }
+
+    default float getStopDistance(int lineId, int originStop, int destinationStop, java.util.Map<String, String> context)
+        throws sitm.mio.common.NotFoundException
+    {
+        try
+        {
+            return _iceI_getStopDistanceAsync(lineId, originStop, destinationStop, context, true).waitForResponseOrUserEx();
+        }
+        catch(sitm.mio.common.NotFoundException ex)
+        {
+            throw ex;
+        }
+        catch(com.zeroc.Ice.UserException ex)
+        {
+            throw new com.zeroc.Ice.UnknownUserException(ex.ice_id(), ex);
+        }
+    }
+
+    default java.util.concurrent.CompletableFuture<java.lang.Float> getStopDistanceAsync(int lineId, int originStop, int destinationStop)
+    {
+        return _iceI_getStopDistanceAsync(lineId, originStop, destinationStop, com.zeroc.Ice.ObjectPrx.noExplicitContext, false);
+    }
+
+    default java.util.concurrent.CompletableFuture<java.lang.Float> getStopDistanceAsync(int lineId, int originStop, int destinationStop, java.util.Map<String, String> context)
+    {
+        return _iceI_getStopDistanceAsync(lineId, originStop, destinationStop, context, false);
+    }
+
+    /**
+     * @hidden
+     * @param iceP_lineId -
+     * @param iceP_originStop -
+     * @param iceP_destinationStop -
+     * @param context -
+     * @param sync -
+     * @return -
+     **/
+    default com.zeroc.IceInternal.OutgoingAsync<java.lang.Float> _iceI_getStopDistanceAsync(int iceP_lineId, int iceP_originStop, int iceP_destinationStop, java.util.Map<String, String> context, boolean sync)
+    {
+        com.zeroc.IceInternal.OutgoingAsync<java.lang.Float> f = new com.zeroc.IceInternal.OutgoingAsync<>(this, "getStopDistance", null, sync, _iceE_getStopDistance);
+        f.invoke(true, context, null, ostr -> {
+                     ostr.writeInt(iceP_lineId);
+                     ostr.writeInt(iceP_originStop);
+                     ostr.writeInt(iceP_destinationStop);
+                 }, istr -> {
+                     float ret;
+                     ret = istr.readFloat();
+                     return ret;
+                 });
+        return f;
+    }
+
+    /** @hidden */
+    static final Class<?>[] _iceE_getStopDistance =
+    {
+        sitm.mio.common.NotFoundException.class
+    };
+
     /**
      * Contacts the remote server to verify that the object implements this type.
      * Raises a local exception if a communication error occurs.

@@ -9,11 +9,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * ReportProviderImpl — ICE servant that exposes historical speed analytics.
+ * ReportProviderImpl — ICE servant que expone analítica histórica de velocidades
+ * y distancias entre paradas.
  *
- * Delegates all data access to DatagramRepository; no mock data is used.
- * The `lineId` ICE parameter maps to the `route` column in the datagram table
- * (parsed as integer; non-numeric lineIds throw NotFoundException).
+ * Patrones aplicados:
+ *  - Repository: delega toda la consulta SQL a IDatagramRepository.
+ *  - Separable Dependencies: acepta cualquier implementación de IDatagramRepository
+ *    (Hibernate/PostgreSQL o en-memoria) sin cambios en este servant.
  */
 public class ReportProviderImpl implements sitm.mio.datacenter.ReportProvider {
 
@@ -28,7 +30,6 @@ public class ReportProviderImpl implements sitm.mio.datacenter.ReportProvider {
     @Override
     public float getAverageSpeed(String lineId, int year, int month, com.zeroc.Ice.Current current)
             throws sitm.mio.common.NotFoundException {
-
         return fetchAggregation(lineId, year, month).avgSpeed();
     }
 
@@ -36,7 +37,6 @@ public class ReportProviderImpl implements sitm.mio.datacenter.ReportProvider {
     public sitm.mio.common.SpeedStatistics getMonthlyStatistics(String lineId, int year, int month,
                                                                  com.zeroc.Ice.Current current)
             throws sitm.mio.common.NotFoundException {
-
         SpeedAggregation agg = fetchAggregation(lineId, year, month);
         return buildStats(lineId, year, month, agg);
     }
@@ -45,33 +45,53 @@ public class ReportProviderImpl implements sitm.mio.datacenter.ReportProvider {
     public sitm.mio.common.SpeedStatistics[] getYearlyStatistics(String lineId, int year,
                                                                    com.zeroc.Ice.Current current)
             throws sitm.mio.common.NotFoundException {
-
         List<sitm.mio.common.SpeedStatistics> result = new ArrayList<>();
         for (int month = 1; month <= 12; month++) {
             try {
                 SpeedAggregation agg = fetchAggregation(lineId, year, month);
                 result.add(buildStats(lineId, year, month, agg));
-            } catch (sitm.mio.common.NotFoundException ignored) {
-                // No data for this month — skip silently
-            }
+            } catch (sitm.mio.common.NotFoundException ignored) {}
         }
         if (result.isEmpty()) {
             throw new sitm.mio.common.NotFoundException(
-                "No yearly statistics found for line " + lineId + " in " + year);
+                "No yearly statistics for line " + lineId + " in " + year);
         }
         return result.toArray(new sitm.mio.common.SpeedStatistics[0]);
     }
 
-    private SpeedAggregation fetchAggregation(String lineId, int year, int month)
+    /**
+     * Distancia histórica promedio (metros) entre dos paradas de una línea.
+     *
+     * Usa los odómetros de los datagramas donde stopId coincide con las paradas
+     * solicitadas, agrupados por tripId: Δodometer = odomDestino - odomOrigen.
+     * Retorna -1 si no hay datos históricos suficientes (US08 reporta "no disponible").
+     */
+    @Override
+    public float getStopDistance(int lineId, int originStop, int destinationStop,
+                                 com.zeroc.Ice.Current current)
             throws sitm.mio.common.NotFoundException {
 
+        logger.debug("getStopDistance línea={} paradas {}→{}", lineId, originStop, destinationStop);
+        float dist = repository.getStopDistance(lineId, originStop, destinationStop);
+        if (dist < 0) {
+            throw new sitm.mio.common.NotFoundException(
+                "Sin datos históricos para línea=" + lineId +
+                " paradas " + originStop + "→" + destinationStop);
+        }
+        return dist;
+    }
+
+    // ── Helpers ─────────────────────────────────────────────────────────────
+
+    private SpeedAggregation fetchAggregation(String lineId, int year, int month)
+            throws sitm.mio.common.NotFoundException {
         int route = parseRoute(lineId);
         SpeedAggregation agg = repository.aggregateByRouteAndMonth(route, year, month);
         if (agg == null) {
             throw new sitm.mio.common.NotFoundException(
                 "No data for line " + lineId + " (" + year + "-" + String.format("%02d", month) + ")");
         }
-        logger.debug("Stats for line {} {}/{}: avg={} km/h", lineId, year, month, agg.avgSpeed());
+        logger.debug("Stats línea={} {}/{}: avg={} km/h", lineId, year, month, agg.avgSpeed());
         return agg;
     }
 

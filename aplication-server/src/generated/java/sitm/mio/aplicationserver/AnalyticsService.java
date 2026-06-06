@@ -20,6 +20,9 @@ public interface AnalyticsService extends com.zeroc.Ice.Object
     float getLineAverageSpeed(String lineId, int month, com.zeroc.Ice.Current current)
         throws sitm.mio.common.NotFoundException;
 
+    double getMonthlyAverageSpeed(int lineId, String month, com.zeroc.Ice.Current current)
+        throws sitm.mio.common.NotFoundException;
+
     float estimateTripDuration(String lineId, float distance, com.zeroc.Ice.Current current)
         throws sitm.mio.common.NotFoundException;
 
@@ -83,6 +86,31 @@ public interface AnalyticsService extends com.zeroc.Ice.Object
      * @return -
      * @throws com.zeroc.Ice.UserException -
     **/
+    static java.util.concurrent.CompletionStage<com.zeroc.Ice.OutputStream> _iceD_getMonthlyAverageSpeed(AnalyticsService obj, final com.zeroc.IceInternal.Incoming inS, com.zeroc.Ice.Current current)
+        throws com.zeroc.Ice.UserException
+    {
+        com.zeroc.Ice.Object._iceCheckMode(null, current.mode);
+        com.zeroc.Ice.InputStream istr = inS.startReadParams();
+        int iceP_lineId;
+        String iceP_month;
+        iceP_lineId = istr.readInt();
+        iceP_month = istr.readString();
+        inS.endReadParams();
+        double ret = obj.getMonthlyAverageSpeed(iceP_lineId, iceP_month, current);
+        com.zeroc.Ice.OutputStream ostr = inS.startWriteParams();
+        ostr.writeDouble(ret);
+        inS.endWriteParams(ostr);
+        return inS.setResult(ostr);
+    }
+
+    /**
+     * @hidden
+     * @param obj -
+     * @param inS -
+     * @param current -
+     * @return -
+     * @throws com.zeroc.Ice.UserException -
+    **/
     static java.util.concurrent.CompletionStage<com.zeroc.Ice.OutputStream> _iceD_estimateTripDuration(AnalyticsService obj, final com.zeroc.IceInternal.Incoming inS, com.zeroc.Ice.Current current)
         throws com.zeroc.Ice.UserException
     {
@@ -130,6 +158,7 @@ public interface AnalyticsService extends com.zeroc.Ice.Object
     {
         "estimateTripDuration",
         "getLineAverageSpeed",
+        "getMonthlyAverageSpeed",
         "getMonthlyTrend",
         "ice_id",
         "ice_ids",
@@ -160,21 +189,25 @@ public interface AnalyticsService extends com.zeroc.Ice.Object
             }
             case 2:
             {
-                return _iceD_getMonthlyTrend(this, in, current);
+                return _iceD_getMonthlyAverageSpeed(this, in, current);
             }
             case 3:
             {
-                return com.zeroc.Ice.Object._iceD_ice_id(this, in, current);
+                return _iceD_getMonthlyTrend(this, in, current);
             }
             case 4:
             {
-                return com.zeroc.Ice.Object._iceD_ice_ids(this, in, current);
+                return com.zeroc.Ice.Object._iceD_ice_id(this, in, current);
             }
             case 5:
             {
-                return com.zeroc.Ice.Object._iceD_ice_isA(this, in, current);
+                return com.zeroc.Ice.Object._iceD_ice_ids(this, in, current);
             }
             case 6:
+            {
+                return com.zeroc.Ice.Object._iceD_ice_isA(this, in, current);
+            }
+            case 7:
             {
                 return com.zeroc.Ice.Object._iceD_ice_ping(this, in, current);
             }

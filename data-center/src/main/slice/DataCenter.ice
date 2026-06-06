@@ -29,6 +29,11 @@ module sitm {
 
                 SpeedStatisticsSequence getYearlyStatistics(string lineId, int year)
                     throws ::sitm::mio::common::NotFoundException;
+
+                // Distancia histórica promedio entre dos paradas de una línea (metros).
+                // Retorna -1 si no hay datos históricos suficientes.
+                float getStopDistance(int lineId, int originStop, int destinationStop)
+                    throws ::sitm::mio::common::NotFoundException;
             };
 
             interface StorageManager {

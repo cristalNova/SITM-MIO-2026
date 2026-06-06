@@ -55,7 +55,7 @@ public class BusSimulatorApp {
             
             // Simulate bus data
             SimulatorEngine engine = new SimulatorEngine(eventProcessor);
-            engine.simulateFromCSV("src/main/resources/chunck.csv");
+            engine.simulateFromCSV("src/main/resources/line311.csv");
             
         } catch (java.lang.Exception e) {
             logger.error("Error in Bus Simulator", e);

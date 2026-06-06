@@ -1,10 +1,12 @@
 <state>
-  <timestamp value='1780551951369' />
+  <timestamp value='1780704291889' />
   <sourceSet name='default'>
     <source name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\main\slice\AplicationServer.ice'>
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\TravelEstimation.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\VisualizationService.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\UserService.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\AnalyticsService.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\TravelEstimationService.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\LocationSequenceHelper.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\SpeedStatisticsSequenceHelper.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\VisualizationServicePrx.java' />
@@ -13,6 +15,8 @@
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\_UserServicePrxI.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\AnalyticsServicePrx.java' />
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\_AnalyticsServicePrxI.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\TravelEstimationServicePrx.java' />
+      <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\aplicationserver\_TravelEstimationServicePrxI.java' />
     </source>
     <source name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\main\slice\Common.ice'>
       <file name='C:\Users\maria\Documents\SITM-MIO-2026\aplication-server\src\generated\java\sitm\mio\common\Datagram.java' />

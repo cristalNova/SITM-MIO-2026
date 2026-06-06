@@ -12,9 +12,18 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <style>
-        * { margin:0; padding:0; box-sizing:border-box; }
-        html, body { width:100%; height:100%; overflow:hidden; }
-        #map   { width:100%; height:100%; background:#1a1a2e; }
+        /* NO aplicar box-sizing globalmente: Leaflet calcula posiciones de tiles
+           asumiendo content-box. border-box rompe el cálculo de offsets internos. */
+        html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; }
+        #map { width:100%; height:100%; background:#1a1a2e; }
+
+        /* Aislar box-sizing solo a nuestros elementos UI */
+        #error,
+        .mio-popup, .mio-popup *,
+        .bus-tooltip {
+            box-sizing: border-box;
+        }
+
         #error { display:none; position:absolute; top:0; left:0; width:100%; height:100%;
                  background:#1a1a2e; color:#e57373; font-family:Arial,sans-serif;
                  justify-content:center; align-items:center; flex-direction:column;
@@ -36,6 +45,14 @@
         }
         .bus-tooltip::before { display:none!important; }
         .leaflet-div-icon { background:transparent!important; border:none!important; }
+
+        /* Desactivar transform3d: JavaFX WebKit no lo maneja correctamente y
+           produce tiles desalineados / superpuestos. Usar translate2d. */
+        .leaflet-fade-anim .leaflet-tile,
+        .leaflet-zoom-anim .leaflet-zoom-animated {
+            -webkit-transition: none !important;
+            transition: none !important;
+        }
     </style>
 </head>
 <body>
@@ -69,11 +86,30 @@ var MAP_ZOOM   = 13;
 var map;
 
 try {
-    map = L.map('map', { center: MAP_CENTER, zoom: MAP_ZOOM });
+    // Forzar Leaflet a usar translate2d en lugar de translate3d.
+    // JavaFX WebKit no soporta correctamente las transformaciones 3D CSS,
+    // lo que produce tiles desalineados, superpuestos y áreas oscuras vacías.
+    L.Browser.any3d = false;
+
+    map = L.map('map', {
+        center: MAP_CENTER,
+        zoom: MAP_ZOOM,
+        // Desactivar animaciones: causan estados intermedios donde los tiles
+        // están mal posicionados en el WebKit embebido de JavaFX.
+        zoomAnimation: false,
+        fadeAnimation: false,
+        markerZoomAnimation: false,
+        // Forzar renderer 2D puro para marcadores y polilíneas.
+        preferCanvas: false
+    });
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 19, subdomains: ['a','b','c']
+        maxZoom: 19,
+        subdomains: ['a','b','c'],
+        // updateWhenIdle: false garantiza que los tiles se carguen continuamente
+        // y no solo cuando el usuario deja de mover el mapa.
+        updateWhenIdle: false
     }).addTo(map);
 
     console.log('SITM-MIO Leaflet Map listo — Cali, Colombia [' + MAP_CENTER + ']');
@@ -130,6 +166,10 @@ function createBusIcon(busId, color) {
 
 // ── Popup con todos los campos del datagrama MIO ───────────────
 
+function fmtSpeed(kmh) {
+    return (kmh >= 0) ? Number(kmh).toFixed(1) + ' km/h' : '—';
+}
+
 function buildPopup(info) {
     return '<div class="mio-popup">'
          + '<h4>&#128652; Bus ' + esc(info.busId) + '</h4>'
@@ -141,24 +181,34 @@ function buildPopup(info) {
          + '<tr><td>Latitud:</td><td>'      + Number(info.lat).toFixed(6) + '</td></tr>'
          + '<tr><td>Longitud:</td><td>'     + Number(info.lon).toFixed(6) + '</td></tr>'
          + '<tr><td>Fecha:</td><td>'        + esc(info.date)     + '</td></tr>'
+         + '<tr><td>&#128640; Velocidad:</td><td>' + fmtSpeed(info.speedKmh)   + '</td></tr>'
+         + '<tr><td>&#128202; Prom. mes:</td><td>' + fmtSpeed(info.monthlyAvg) + '</td></tr>'
          + '</table></div>';
+}
+
+function buildTooltip(busId, lineId, speedKmh) {
+    var s = (speedKmh >= 0) ? ' · ' + Number(speedKmh).toFixed(0) + ' km/h' : '';
+    return 'Bus ' + busId + ' · Línea ' + lineId + s;
 }
 
 // ── API pública ─────────────────────────────────────────────────
 
-function addBusMarker(busId, lat, lon, busColor, lineId, tripId, stopId, odometer, datagramDate, _unused, routeColor) {
+function addBusMarker(busId, lat, lon, busColor, lineId, tripId, stopId, odometer, datagramDate, _unused, routeColor, speedKmh, monthlyAvgKmh) {
     if (!map) return;
-    if (buses[busId]) { updateBusMarker(busId, lat, lon, stopId, odometer, datagramDate); return; }
+    if (buses[busId]) { updateBusMarker(busId, lat, lon, stopId, odometer, datagramDate, speedKmh, monthlyAvgKmh); return; }
 
     lat = Number(lat); lon = Number(lon);
+    speedKmh    = Number(speedKmh);
+    monthlyAvgKmh = Number(monthlyAvgKmh);
     var info = { busId:busId, lat:lat, lon:lon, lineId:lineId, tripId:tripId,
-                 stopId:stopId, odometer:odometer, date:datagramDate, busColor:busColor };
+                 stopId:stopId, odometer:odometer, date:datagramDate, busColor:busColor,
+                 speedKmh:speedKmh, monthlyAvg:monthlyAvgKmh };
 
     var icon    = createBusIcon(busId, busColor);
     var marker  = L.marker([lat, lon], { icon:icon, zIndexOffset:500 })
         .addTo(map)
-        .bindPopup(buildPopup(info), { maxWidth:250, minWidth:200 })
-        .bindTooltip('Bus ' + busId + ' · Línea ' + lineId, {
+        .bindPopup(buildPopup(info), { maxWidth:260, minWidth:210 })
+        .bindTooltip(buildTooltip(busId, lineId, speedKmh), {
             direction:'top', offset:[0,-47], className:'bus-tooltip'
         });
 
@@ -173,19 +223,24 @@ function addBusMarker(busId, lat, lon, busColor, lineId, tripId, stopId, odomete
     };
 }
 
-function updateBusMarker(busId, lat, lon, stopId, odometer, datagramDate) {
+function updateBusMarker(busId, lat, lon, stopId, odometer, datagramDate, speedKmh, monthlyAvgKmh) {
     if (!map) return;
     var bus = buses[busId];
     if (!bus) return;
 
     lat = Number(lat); lon = Number(lon);
+    speedKmh      = Number(speedKmh);
+    monthlyAvgKmh = Number(monthlyAvgKmh);
     bus.marker.setLatLng([lat, lon]);
-    bus.info.lat      = lat;
-    bus.info.lon      = lon;
-    bus.info.stopId   = stopId;
-    bus.info.odometer = odometer;
-    bus.info.date     = datagramDate;
+    bus.info.lat        = lat;
+    bus.info.lon        = lon;
+    bus.info.stopId     = stopId;
+    bus.info.odometer   = odometer;
+    bus.info.date       = datagramDate;
+    if (speedKmh    >= 0) bus.info.speedKmh  = speedKmh;
+    if (monthlyAvgKmh >= 0) bus.info.monthlyAvg = monthlyAvgKmh;
     bus.marker.setPopupContent(buildPopup(bus.info));
+    bus.marker.setTooltipContent(buildTooltip(bus.info.busId, bus.info.lineId, bus.info.speedKmh));
 
     bus.points.push({ lat:lat, lon:lon, date:datagramDate });
     if (bus.points.length > 500) bus.points.shift();
@@ -243,6 +298,20 @@ function clearAll() {
 
 function isMapReady() {
     return typeof L !== 'undefined' && typeof map !== 'undefined' && map != null;
+}
+
+function invalidateSize() {
+    if (!map) return;
+    // Fuerza a Leaflet a recalcular el tamaño del contenedor.
+    // El false previene animación; false también para consistency.
+    map.invalidateSize(false);
+    // Pequeño delay para permitir que Leaflet recalcule los tiles correctamente
+    // después del reflow del DOM.
+    setTimeout(function() {
+        // Triggerear un pan infinitesimal para forzar que Leaflet redibuje todos los tiles
+        var c = map.getCenter();
+        map.panTo(c, { animate: false, duration: 0 });
+    }, 10);
 }
 
 function getBusCount() { return Object.keys(buses).length; }

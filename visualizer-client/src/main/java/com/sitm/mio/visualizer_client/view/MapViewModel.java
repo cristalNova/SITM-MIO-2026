@@ -1,6 +1,8 @@
 package com.sitm.mio.visualizer_client.view;
 
 import com.sitm.mio.visualizer_client.model.BusMarker;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
@@ -21,12 +23,15 @@ public class MapViewModel {
     public static class BusInfo {
         public final String busId;
         public final String busColor;
-        public final StringProperty lineId     = new SimpleStringProperty("—");
-        public final StringProperty tripId     = new SimpleStringProperty("—");
-        public final StringProperty stopId     = new SimpleStringProperty("—");
-        public final StringProperty odometer   = new SimpleStringProperty("—");
-        public final StringProperty lastUpdate = new SimpleStringProperty("—");
-        public final StringProperty coords     = new SimpleStringProperty("—");
+        public final StringProperty  lineId       = new SimpleStringProperty("—");
+        public final StringProperty  tripId       = new SimpleStringProperty("—");
+        public final StringProperty  stopId       = new SimpleStringProperty("—");
+        public final StringProperty  odometer     = new SimpleStringProperty("—");
+        public final StringProperty  lastUpdate   = new SimpleStringProperty("—");
+        public final StringProperty  coords       = new SimpleStringProperty("—");
+        public final StringProperty  currentSpeed = new SimpleStringProperty("—");
+        public final StringProperty  monthlyAvg   = new SimpleStringProperty("—");
+        public final BooleanProperty onMap        = new SimpleBooleanProperty(false);
 
         BusInfo(BusMarker marker) {
             this.busId    = marker.getBusId();
@@ -42,6 +47,12 @@ public class MapViewModel {
             odometer.set(loc.odometer() + " m");
             lastUpdate.set(loc.datagramDate() != null ? loc.datagramDate() : "—");
             coords.set(String.format("%.6f, %.6f", loc.latitude(), loc.longitude()));
+
+            double spd = marker.getCurrentSpeedKmh();
+            currentSpeed.set(spd >= 0 ? String.format("%.1f km/h", spd) : "—");
+
+            double avg = marker.getMonthlyAvgKmh();
+            monthlyAvg.set(avg >= 0 ? String.format("%.1f km/h", avg) : "—");
         }
     }
 
@@ -71,6 +82,21 @@ public class MapViewModel {
         }
         existing.refresh(marker);
         return false;
+    }
+
+    /**
+     * Refresca todas las propiedades observables del bus indicado.
+     * Llamado desde MapController cuando llega el promedio mensual de analytics.
+     */
+    public void refreshBusInfo(String busId, BusMarker marker) {
+        BusInfo info = index.get(busId);
+        if (info != null) info.refresh(marker);
+    }
+
+    /** Actualiza la propiedad onMap de la celda del ListView. */
+    public void refreshOnMap(String busId, boolean onMap) {
+        BusInfo info = index.get(busId);
+        if (info != null) info.onMap.set(onMap);
     }
 
     public FilteredList<BusInfo> filteredList(StringProperty filterText) {

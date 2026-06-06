@@ -23,5 +23,11 @@ public interface IDatagramRepository {
     /** Retorna null si no hay datos para el período solicitado. */
     DatagramRepository.SpeedAggregation aggregateByRouteAndMonth(int route, int year, int month);
 
+    /**
+     * Distancia histórica promedio entre dos paradas de una línea (metros).
+     * Retorna -1f si no hay datos históricos suficientes.
+     */
+    float getStopDistance(int lineId, int originStop, int destinationStop);
+
     int deleteOlderThan(long beforeTimestampMs);
 }

@@ -39,6 +39,18 @@ public class MapView {
 
         engine.setOnError(event ->
             logger.error("[WebView error] {}", event.getMessage()));
+
+        // Propagar cambios de tamaño del WebView (layout JavaFX) a Leaflet.
+        // El WebKit embebido en JavaFX NO dispara window.resize cuando el WebView
+        // es redimensionado por el sistema de layout, por lo que Leaflet no recalcula
+        // el área visible y deja tiles sin cargar (rectángulos azules/vacíos).
+        // Se llama siempre (incluso si bridge no está listo) porque JavaScript valida.
+        webView.widthProperty().addListener((obs, old, nw) -> {
+            bridge.invalidateSize();
+        });
+        webView.heightProperty().addListener((obs, old, nh) -> {
+            bridge.invalidateSize();
+        });
     }
 
     /**
@@ -64,7 +76,17 @@ public class MapView {
                 if (Boolean.TRUE.equals(mapReady)) {
                     bridge.setReady(true);
                     logger.info("MapView: Leaflet y mapa inicializados correctamente.");
-                    if (onReady != null) onReady.run();
+                    // Delay pequeño para permitir que Leaflet complete su inicialización interna.
+                    // Luego invalidateSize() recalcula el área visible y fuerza la carga de tiles.
+                    new Thread(() -> {
+                        try {
+                            Thread.sleep(50);
+                            javafx.application.Platform.runLater(() -> {
+                                bridge.invalidateSize();
+                                if (onReady != null) onReady.run();
+                            });
+                        } catch (InterruptedException ignored) {}
+                    }).start();
                 } else {
                     logger.error("MapView: Leaflet no disponible — el CDN puede no ser accesible. " +
                         "Verifique conexión a https://unpkg.com/leaflet@1.9.4/dist/leaflet.js");

@@ -32,10 +32,13 @@ public class LeafletBridge {
 
     // ── API de mapa ──────────────────────────────────────────────
 
-    /** Agrega un bus nuevo con marcador + polilínea de ruta. */
+    /**
+     * Agrega un bus nuevo con marcador + polilínea de ruta.
+     * Pasa velocidad instantánea y promedio mensual al popup del mapa.
+     */
     public void addBusMarker(BusMarker marker) {
         var loc = marker.getLastLocation();
-        exec("addBusMarker('%s',%f,%f,'%s',%d,%d,%d,%d,'%s','%s','%s')",
+        exec("addBusMarker('%s',%f,%f,'%s',%d,%d,%d,%d,'%s','%s','%s',%f,%f)",
             esc(marker.getBusId()),
             loc.latitude(),
             loc.longitude(),
@@ -46,14 +49,25 @@ public class LeafletBridge {
             loc.odometer(),
             esc(loc.datagramDate() != null ? loc.datagramDate() : "—"),
             esc(marker.getBusColor()),
-            esc(marker.getRouteColor()));
+            esc(marker.getRouteColor()),
+            marker.getCurrentSpeedKmh(),
+            marker.getMonthlyAvgKmh());
     }
 
-    /** Mueve el marcador existente y extiende la polilínea. NO recrea el marcador. */
+    /**
+     * Mueve el marcador existente, extiende la polilínea y actualiza velocidades
+     * en el popup. NO recrea el marcador.
+     *
+     * @param speedKmh     velocidad instantánea (Δodometer/Δtime). -1 si no disponible.
+     * @param monthlyAvgKmh velocidad promedio mensual de la línea. -1 si no disponible.
+     */
     public void updateBusMarker(String busId, double lat, double lon,
-                                int stopId, int odometer, String datagramDate) {
-        exec("updateBusMarker('%s',%f,%f,%d,%d,'%s')",
-            esc(busId), lat, lon, stopId, odometer, esc(datagramDate != null ? datagramDate : "—"));
+                                int stopId, int odometer, String datagramDate,
+                                double speedKmh, double monthlyAvgKmh) {
+        exec("updateBusMarker('%s',%f,%f,%d,%d,'%s',%f,%f)",
+            esc(busId), lat, lon, stopId, odometer,
+            esc(datagramDate != null ? datagramDate : "—"),
+            speedKmh, monthlyAvgKmh);
     }
 
     /** Centra el mapa en el bus y abre su popup. */
@@ -68,6 +82,19 @@ public class LeafletBridge {
     public void resetView()   { exec("resetView()"); }
     public void fitAllBuses() { exec("fitAllBuses()"); }
     public void clearAll()    { exec("clearAll()"); }
+
+    /**
+     * Fuerza a Leaflet a recalcular el tamaño del contenedor y recargar los tiles.
+     * Se ejecuta incluso si el mapa no está completamente listo (JavaScript valida).
+     */
+    public void invalidateSize() {
+        String script = "if(typeof invalidateSize === 'function') invalidateSize();";
+        if (Platform.isFxApplicationThread()) {
+            safeRun(script);
+        } else {
+            Platform.runLater(() -> safeRun(script));
+        }
+    }
 
     // ── Ejecución interna ────────────────────────────────────────
 
@@ -85,7 +112,17 @@ public class LeafletBridge {
         try {
             engine.executeScript(script);
         } catch (JSException e) {
-            logger.warn("JS error '{}...': {}", script.length() > 60 ? script.substring(0, 60) : script, e.getMessage());
+            String msg = e.getMessage();
+            // Si el contexto JS se reinició (recarga de página), resetear ready para
+            // evitar tormentas de ReferenceError hasta que el mapa vuelva a estar listo.
+            if (msg != null && msg.contains("Can't find variable")) {
+                logger.warn("Contexto JS perdido — reseteando bridge. Script: '{}...'",
+                    script.length() > 60 ? script.substring(0, 60) : script);
+                ready = false;
+            } else {
+                logger.warn("JS error '{}...': {}",
+                    script.length() > 60 ? script.substring(0, 60) : script, msg);
+            }
         } catch (java.lang.Exception e) {
             logger.warn("executeScript error: {}", e.getMessage());
         }
